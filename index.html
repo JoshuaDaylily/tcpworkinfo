@@ -183,7 +183,7 @@ function makePDF(){
   if(tel){
     const c=document.createElement('canvas'),g=c.getContext('2d'),t='聯絡電話：'+tel,ft='bold 40px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
     g.font=ft;const w=Math.ceil(g.measureText(t).width)+8;c.width=w;c.height=56;
-    g.font=ft;g.fillStyle='#000';g.textBaseline='middle';g.fillText(t,4,30);
+    g.fillStyle='#000';g.fillRect(0,0,w,56);g.font=ft;g.fillStyle='#fff';g.textBaseline='middle';g.fillText(t,4,30);
     doc.addImage(c.toDataURL('image/png'),'PNG',200-w*0.09,7.5,w*0.09,56*0.09);
   }
   return doc.output('blob');
@@ -194,11 +194,11 @@ async function deliver(blob,fn){
     if(d){await d.save({filename:fn,data:blob});return say('已產生 PDF：'+fn+'。接著可在分享選單選 LINE，或到「檔案／下載」找到它傳出去。')}
   }catch(e){if(e&&e.code==='declined')return say('已取消儲存，需要時再按一次「產生 PDF」');}
   const f=new File([blob],fn,{type:'application/pdf'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){
-    try{await navigator.share({files:[f],title:fn,text:fn.replace('.pdf','')+(($('f-phone').value||'').trim()?'　電話：'+$('f-phone').value.trim():'')});return say('已開啟分享，選擇 LINE 即可傳送')}catch(e){return say('已取消分享')}
+  if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],title:fn,text:fn.replace('.pdf','')+(($('f-phone').value||'').trim()?'　電話：'+$('f-phone').value.trim():'')});return say('已開啟分享，選擇 LINE 即可傳送')}catch(e){if(e&&e.name==='AbortError')return say('已取消分享')}
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();
-  say('已嘗試下載 '+fn+'；若沒有出現檔案，請改用瀏覽器（Safari／Chrome）開啟本頁');
+  say('已產生 '+fn+'，請到瀏覽器的「下載」資料夾找它。');const l=document.createElement('a');l.href=a.href;l.download=fn;l.textContent='沒有自動下載？點這裡下載 PDF';l.style.cssText='display:block;margin-top:6px;color:var(--ac)';$('msg').appendChild(l);
 }
 document.querySelectorAll('.go').forEach(b=>b.onclick=async()=>{
   const t=clean($('f-trade').value),p=clean($('f-person').value),m=[];
