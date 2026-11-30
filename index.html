@@ -20,7 +20,7 @@ ol{margin:8px 0 0;padding-left:20px;font-size:13.5px}
 .row{display:flex;flex-wrap:wrap;gap:12px}
 label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;flex:1 1 150px}
 .rq{color:var(--err);font-weight:600}
-input[type=text]{width:100%;padding:10px;font-size:16px;font-family:inherit;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx)}
+input[type=text],input[type=tel]{width:100%;padding:10px;font-size:16px;font-family:inherit;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx)}
 input.bad{border-color:var(--err)}
 .fn{font-size:12.5px;color:var(--mu);margin-top:8px;word-break:break-all}.fn b{color:var(--ac)}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
@@ -58,6 +58,7 @@ button{cursor:pointer;border:0;border-radius:8px;padding:11px 18px;font-size:15p
     <div class="row">
       <label><span>工種 <span class="rq">*必填</span></span><input type="text" id="f-trade" placeholder="例：木工、拆除、輕隔間" maxlength="20" autocomplete="off"></label>
       <label><span>人名 <span class="rq">*必填</span></span><input type="text" id="f-person" placeholder="例：蔡佳憲" maxlength="20" autocomplete="off"></label>
+      <label><span>電話 <span class="rq">*必填</span></span><input type="tel" id="f-phone" placeholder="例：0912345678" maxlength="15" autocomplete="tel" inputmode="tel"></label>
     </div>
     <div class="fn" id="fn"></div>
     <div class="btns" style="margin-top:12px"><button type="button" class="sec clr">全部清除</button><button type="button" class="pri go">產生 PDF</button></div>
@@ -82,8 +83,8 @@ const $=id=>document.getElementById(id);
 const asp=z=>z[5]*2.1/(z[6]*2.97);
 const clean=v=>(v||'').replace(/[\\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim();
 const nm=()=>PFX+'-'+(clean($('f-trade').value)||'工種')+'-'+(clean($('f-person').value)||'人名');
-function upd(){$('fn').innerHTML='預設檔名：<b></b>';$('fn').querySelector('b').textContent=nm()+'.pdf';$('f-trade').classList.remove('bad');$('f-person').classList.remove('bad')}
-$('f-trade').oninput=$('f-person').oninput=upd;upd();
+function upd(){$('fn').innerHTML='預設檔名：<b></b>';$('fn').querySelector('b').textContent=nm()+'.pdf';$('f-trade').classList.remove('bad');$('f-person').classList.remove('bad');$('f-phone').classList.remove('bad')}
+$('f-trade').oninput=$('f-person').oninput=$('f-phone').oninput=upd;upd();
 function say(t,err){const m=$('msg');m.textContent=t;m.className='msg'+(err?' err':'');m.scrollIntoView({block:'center',behavior:'smooth'})}
 if(/Line\//i.test(navigator.userAgent))$('line').hidden=false;
 
@@ -178,6 +179,13 @@ function makePDF(){
     if(S[z[0]])doc.addImage(S[z[0]].out,'JPEG',x,y,w,h);
     else{doc.setFillColor(255,255,255);doc.rect(x,y,w,h,'F')}
   });
+  const tel=($('f-phone').value||'').trim();
+  if(tel){
+    const c=document.createElement('canvas'),g=c.getContext('2d'),t='聯絡電話：'+tel,ft='bold 40px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
+    g.font=ft;const w=Math.ceil(g.measureText(t).width)+8;c.width=w;c.height=56;
+    g.font=ft;g.fillStyle='#000';g.textBaseline='middle';g.fillText(t,4,30);
+    doc.addImage(c.toDataURL('image/png'),'PNG',200-w*0.09,7.5,w*0.09,56*0.09);
+  }
   return doc.output('blob');
 }
 async function deliver(blob,fn){
@@ -187,7 +195,7 @@ async function deliver(blob,fn){
   }catch(e){if(e&&e.code==='declined')return say('已取消儲存，需要時再按一次「產生 PDF」');}
   const f=new File([blob],fn,{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){
-    try{await navigator.share({files:[f],title:fn});return say('已開啟分享，選擇 LINE 即可傳送')}catch(e){return say('已取消分享')}
+    try{await navigator.share({files:[f],title:fn,text:fn.replace('.pdf','')+(($('f-phone').value||'').trim()?'　電話：'+$('f-phone').value.trim():'')});return say('已開啟分享，選擇 LINE 即可傳送')}catch(e){return say('已取消分享')}
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();
   say('已嘗試下載 '+fn+'；若沒有出現檔案，請改用瀏覽器（Safari／Chrome）開啟本頁');
@@ -196,6 +204,8 @@ document.querySelectorAll('.go').forEach(b=>b.onclick=async()=>{
   const t=clean($('f-trade').value),p=clean($('f-person').value),m=[];
   $('f-trade').classList.toggle('bad',!t);$('f-person').classList.toggle('bad',!p);
   if(!t)m.push('工種');if(!p)m.push('人名');
+  const ph=($('f-phone').value||'').replace(/[\s\-()]/g,'');
+  if(!ph||!/^\+?\d{8,12}$/.test(ph)){m.push(ph?'電話格式（只填數字，例如 0912345678）':'電話');$('f-phone').classList.add('bad')}
   Z.forEach(z=>{if(z[2]&&!S[z[0]]){m.push(z[1]+'照片');$('z-'+z[0]).classList.add('bad')}});
   if(m.length)return say('還需要補上：'+m.join('、'),1);
   if(!window.jspdf)return say('PDF 元件尚未載入，請確認網路後重新整理再試',1);
