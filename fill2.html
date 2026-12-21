@@ -61,7 +61,7 @@ button.x{padding:4px 10px;font-size:13px;margin-top:4px}
     <p class="mu"><span id="ptx">先上傳身分證正反面與勞安證，</span>系統會辨識文字自動填寫（以身分證為主），黃底欄位請人工核對；聯絡電話請自行輸入。</p>
     <div id="ppl"></div><button type="button" id="add">＋ 新增人員</button></div>
   <button type="button" class="pri" id="pv">預覽（確認後再下載／列印）</button>
-  <div id="msg" role="status"></div><p class="mu" style="text-align:center;font-size:11px;margin-top:18px">版本 1221-D｜公開表單不含公司資料</p>
+  <div id="msg" role="status"></div><p class="mu" style="text-align:center;font-size:11px;margin-top:18px">版本 1221-E｜公開表單不含公司資料</p>
 </div>
 <div class="ov" id="ed" hidden><div class="box"><h2 id="ed-t"></h2><div class="grid" id="ed-f" style="margin:12px 0"></div>
   <div class="bar"><button type="button" id="ed-ok" class="pri" style="width:auto">套用</button><button type="button" id="ed-no">取消</button></div></div></div>
@@ -461,7 +461,7 @@ async function makePDF(rows,flat){
     else DF.forEach((f,k)=>{fld[k].addToPage(pg,{x:f[1]-.4,y:H-277.9,width:f[2]-f[1]+.8,height:11,borderWidth:0,textColor:rgb(0,0,.55),font:hv});fld[k].setFontSize(8)})}
   if(fld){fld.forEach(d=>{d.acroField.getWidgets().forEach(w=>{const ac=w.getAppearanceCharacteristics();if(ac){ac.dict.delete(PDFLib.PDFName.of('BG'));ac.dict.delete(PDFLib.PDFName.of('BC'))}});d.updateAppearances(hv)})}
   if(M!=='i')for(const p of rows){const pg=out.addPage([W,H]);pg.drawPage(J);
-    if(p.phone){const t='聯絡電話：'+p.phone,fs=10.2,tw=wid(t,fs),cw=tw+5,ch=14.3,cx=W-(W-200/25.4*72)-cw,cy=H-7.5/25.4*72-ch;pg.drawRectangle({x:cx,y:cy,width:cw,height:ch,color:rgb(0,0,0),borderWidth:0});let q=cx+2.5;for(const c of t){if(c.codePointAt(0)<0x80||FK.hasGlyphForCodePoint(c.codePointAt(0))){pg.drawText(c,{x:q,y:cy+4,size:fs,font:font,color:rgb(1,1,1)});q+=font.widthOfTextAtSize(c,fs)}}}
+    if(p.phone){const t='聯絡電話：'+p.phone,fs=10.2,tw=wid(t,fs),cw=tw+5,ch=14.3,cx=W-(W-200/25.4*72)-cw,cy=H-7.5/25.4*72-ch;let q=cx+2.5;for(const c of t){if(c.codePointAt(0)<0x80||FK.hasGlyphForCodePoint(c.codePointAt(0))){pg.drawText(c,{x:q,y:cy+4,size:fs,font:font,color:rgb(1,1,1)});q+=font.widthOfTextAtSize(c,fs)}}}
     for(const z of ZJ){const r=p.imgs[z[0]];if(!r)continue;const x=z[3]/100*W,w=z[4]/100*W,y=z[2]/100*H,h=z[5]/100*H,t=(p.tf||{})[z[0]];
       if(t){const i2=await out.embedJpg(tfCanvas(r.img,t,w/h).toDataURL('image/jpeg',.85));pg.drawImage(i2,{x:x,y:H-y-h,width:w,height:h});continue}
       const im=await out.embedJpg(jpgOf(r.img,1500,.82)),k=Math.min(w/im.width,h/im.height);

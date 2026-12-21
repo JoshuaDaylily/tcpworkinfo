@@ -209,7 +209,7 @@ async function makePDF(){
     else pg.drawRectangle({x:x,y:H-y-h,width:w,height:h,color:rgb(1,1,1),borderWidth:0})}
   const tel=($('f-phone').value||'').trim();
   if(tel){const t='聯絡電話：'+tel,font=await doc.embedFont(sparseFont(t),{subset:false}),fs=10.2,tw=font.widthOfTextAtSize(t,fs),cw=tw+5,ch=14.3,cx=200/25.4*72-cw,cy=H-7.5/25.4*72-ch;
-    pg.drawRectangle({x:cx,y:cy,width:cw,height:ch,color:rgb(0,0,0),borderWidth:0});pg.drawText(t,{x:cx+2.5,y:cy+4,size:fs,font:font,color:rgb(1,1,1)})}
+    pg.drawText(t,{x:cx+2.5,y:cy+4,size:fs,font:font,color:rgb(1,1,1)})}
   doc.setTitle(nm());
   return new Blob([await doc.save({useObjectStreams:true})],{type:'application/pdf'});
 }
