@@ -92,7 +92,7 @@ const PAPER=[['floor','樓層/室別'],['tenant','租戶'],['pick','取件代表
 const WORKS=['工程管理','木工','拆除清潔','輕隔間','油漆','玻璃','鋁門窗','軟裝','木工(系統櫃)','自由填寫'];
 const JOBS=['現場人員','主要聯絡人','職安專員','職安主任','現場施工人員','自由填寫'];
 const SK='tcp3'+(CFG.admin?'a':'p'+CFG.mode);let S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
-if(!CFG.admin)['company','addr','boss','tel','fax','floor','tenant','pick','pphone','start','end'].forEach(k=>S[k]=DEF[k]);
+if(!CFG.admin)['company','addr','boss','tel','fax','floor','tenant','main','pick','pphone','start','end'].forEach(k=>S[k]='');
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
 const say=(t,err)=>{$('msg').textContent=t;$('msg').className=err?'err':''};
 const work=()=>S.workSel==='自由填寫'?S.workFree:S.workSel;
@@ -117,7 +117,7 @@ view();
   document.querySelectorAll('[data-edit]').forEach(b=>b.hidden=!CFG.admin);
   if(M==='j'){$('c-base').hidden=true;$('c-date').hidden=true;$('v-paper').hidden=true;$('w-main').hidden=true}
   if(!CFG.admin){const vb=$('v-base'),vp=$('v-paper');const mk=t=>{const e=document.createElement('div');e.className='mu';e.style.fontWeight='600';e.textContent='✓ '+t;return e};
-    $('c-base').hidden=true;$('c-date').hidden=true;$('w-main').hidden=true;vp.replaceChildren(mk('基本資料、取件人、起訖日期、其他資料：已自動填寫'))}
+    $('c-base').hidden=true;$('c-date').hidden=true;$('w-main').hidden=true;vp.replaceChildren(mk('公司資料、取件人、起訖日期等由取件人後續統一填入，此處不需填寫'))}
   if(!CFG.admin){$('f-start').disabled=$('f-end').disabled=true;$('dnote').textContent='起訖日期由取件人設定，產生的 PDF 內日期欄位可再用下拉選單調整。'}
 })();
 /* 變更視窗 */
@@ -447,7 +447,7 @@ async function makePDF(rows,flat){
     fld=DF.map(f=>{const d=form.createDropdown(f[0]),o=rg(f[4],f[5]);if(f[3]>0&&!o.includes(String(f[3])))o.push(String(f[3]));d.addOptions(o);d.acroField.setFlags(d.acroField.getFlags()|0x4000000);if(f[3]>0)d.select(String(f[3]));return d})}
   if(M!=='j')for(let i=0;i<rows.length;i+=4){const pg=out.addPage([W,H]);pg.drawPage(A);
     await Tx(pg,S.company,192,114,10);await Tx(pg,S.addr,192,131.5,10);await Tx(pg,S.boss,192,150,10);await Tx(pg,S.tel,351,150,10);await Tx(pg,S.fax,468,150,10);
-    pg.drawRectangle({x:51.3,y:H-160.8-5.3,width:5,height:5.3,color:BLC});const B=190.3;
+    if(CFG.admin)pg.drawRectangle({x:51.3,y:H-160.8-5.3,width:5,height:5.3,color:BLC});const B=190.3;
     await Tx(pg,S.floor,0,B,8,{c:121,w:44});await Tx(pg,S.tenant,0,B,9,{c:181.5,w:50});await Tx(pg,S.main,0,B,9,{c:246.5,w:50});await Tx(pg,S.sub,0,B,9,{c:311.5,w:50});await Tx(pg,work(),0,B,9,{c:374,w:50});
     await Tx(pg,S.pick+(S.pphone?'/'+S.pphone:''),173,215.2,9);
     for(let k=0;k<Math.min(4,rows.length-i);k++){const p=rows[i+k],cs=CS[k],job=p.job==='自由填寫'?p.jobFree:p.job;
