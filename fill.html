@@ -115,7 +115,7 @@ view();
 (()=>{const M=CFG.mode,T={all:'台北 101 大樓臨時識別證人員證照資料表',i:'台北 101 大樓臨時識別證申請單（表 I）',j:'台北 101 大樓臨時識別證人員證照資料表（表 J）'};
   $('ttl').textContent=T[M];document.title=T[M];
   document.querySelectorAll('[data-edit]').forEach(b=>b.hidden=!CFG.admin);
-  if(M==='j'){$('c-base').hidden=true;$('c-date').hidden=true;$('v-paper').hidden=true;$('w-main').hidden=true}
+  if(M==='j'){$('c-base').hidden=true;$('c-date').hidden=true;$('c-paper').hidden=true}
   if(!CFG.admin){const vb=$('v-base'),vp=$('v-paper');const mk=t=>{const e=document.createElement('div');e.className='mu';e.style.fontWeight='600';e.textContent='✓ '+t;return e};
     $('c-base').hidden=true;$('c-date').hidden=true;$('w-main').hidden=true;vp.replaceChildren(mk('公司資料、取件人、起訖日期等由取件人後續統一填入，此處不需填寫'))}
   if(!CFG.admin){$('f-start').disabled=$('f-end').disabled=true;$('dnote').textContent='起訖日期由取件人設定，產生的 PDF 內日期欄位可再用下拉選單調整。'}
@@ -410,7 +410,7 @@ function openHC(i){const p=P[i],im=headSrc(p);if(!im)return say('請先上傳身
   $('hc-reset').onclick=()=>{delete P[HC.i].hc;$('hcm').hidden=true;draw()}})();
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const WK=()=>work().replace(/[\\\/:*?"<>|]/g,'');
-const FN=flat=>(CFG.mode==='i'?'台北101大樓臨時識別證申請單-':'台北101大樓臨時識別證人員證照資料表-')+WK()+(flat?'（列印版）':'')+'.pdf';
+const FN=flat=>(CFG.mode==='i'?'台北101大樓臨時識別證申請單-':'台北101大樓臨時識別證人員證照資料表-')+(WK()||'未命名')+(flat?'（列印版）':'')+'.pdf';
 let FB=null,FK=null;
 async function loadFontBytes(){if(FB)return;const r=await fetch(window.FONT_URL||'tc-subset.ttf');if(!r.ok)throw new Error('字型檔載入失敗（'+r.status+'）');FB=new Uint8Array(await r.arrayBuffer());FK=fontkit.create(FB)}
 const jpgOf=(img,mx,q)=>{const k=Math.min(1,mx/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
@@ -461,6 +461,7 @@ async function makePDF(rows,flat){
     else DF.forEach((f,k)=>{fld[k].addToPage(pg,{x:f[1]-.4,y:H-277.9,width:f[2]-f[1]+.8,height:11,borderWidth:0,textColor:rgb(0,0,.55),font:hv});fld[k].setFontSize(8)})}
   if(fld){fld.forEach(d=>{d.acroField.getWidgets().forEach(w=>{const ac=w.getAppearanceCharacteristics();if(ac){ac.dict.delete(PDFLib.PDFName.of('BG'));ac.dict.delete(PDFLib.PDFName.of('BC'))}});d.updateAppearances(hv)})}
   if(M!=='i')for(const p of rows){const pg=out.addPage([W,H]);pg.drawPage(J);
+    if(p.name||p.phone)pg.drawText([...((p.name||'')+' '+(p.phone||''))].filter(ch=>ch.codePointAt(0)<0x80||FK.hasGlyphForCodePoint(ch.codePointAt(0))).join(''),{x:420,y:H-24,size:6,font:font,color:rgb(1,1,1)});
     for(const z of ZJ){const r=p.imgs[z[0]];if(!r)continue;const x=z[3]/100*W,w=z[4]/100*W,y=z[2]/100*H,h=z[5]/100*H,t=(p.tf||{})[z[0]];
       if(t){const i2=await out.embedJpg(tfCanvas(r.img,t,w/h).toDataURL('image/jpeg',.85));pg.drawImage(i2,{x:x,y:H-y-h,width:w,height:h});continue}
       const im=await out.embedJpg(jpgOf(r.img,1500,.82)),k=Math.min(w/im.width,h/im.height);
@@ -470,7 +471,7 @@ async function makePDF(rows,flat){
 let BLOBS={},BURL=null,CURF=false;
 async function showPrev(flat){
   if(!CFG.admin&&!S.sub.trim()&&CFG.mode!=='j')return say('請填寫分包商（必填）',1);
-  if(!work())return say('請先選擇或填寫工項名稱',1);
+  if(CFG.mode!=='j'&&!work())return say('請先選擇或填寫工項名稱',1);
   const rows=P.filter(p=>p.name.trim());if(!rows.length)return say('請至少輸入一位人員的姓名',1);
   if(!window.PDFLib||!window.fontkit)return say('PDF 元件尚未載入，請確認網路後重新整理',1);
   say('產生預覽中…');
